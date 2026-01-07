@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>AARMY - Panel de Socios</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #121212;
+            color: white;
+            font-family: 'Roboto', sans-serif;
+        }
+        h2 { font-family: 'Oswald', sans-serif; letter-spacing: 1px; }
+        
+        .card-panel {
+            background-color: #1e1e1e;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #333;
+        }
+
+        /* Buscador */
+        .search-box {
+            background-color: #2a2a2a;
+            border: 1px solid #444;
+            color: white;
+            border-radius: 5px 0 0 5px;
+        }
+        .search-box:focus {
+            background-color: #333;
+            color: white;
+            border-color: #e74c3c;
+            box-shadow: none;
+        }
+
+        /* Tabla Estilo Dark */
+        .table { color: white; border-color: #333; }
+        .table-dark { background-color: #e74c3c !important; }
+        .table-hover tbody tr:hover {
+            background-color: rgba(231, 76, 60, 0.1) !important;
+            color: white;
+        }
+
+        .btn-aarmy {
+            background-color: #e74c3c;
+            color: white;
+            font-weight: bold;
+            text-transform: uppercase;
+            border: none;
+        }
+        .btn-aarmy:hover { background-color: #c0392b; color: white; }
+        
+        .badge { font-size: 0.85rem; padding: 0.5em 0.8em; }
+    </style>
+</head>
+<body class="bg-dark">
+    <div class="container mt-5">
+        
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-shield-shaded text-danger"></i> PANEL AARMY</h2>
+            <a th:href="@{/clientes/nuevo}" class="btn btn-aarmy shadow-sm">
+                <i class="bi bi-person-plus"></i> NUEVO SOCIO
+            </a>
+        </div>
+
+        <div class="card-panel shadow-lg">
+            <div class="input-group mb-4">
+                <span class="input-group-text bg-dark border-secondary text-white"><i class="bi bi-search"></i></span>
+                <input type="text" id="buscador" class="form-control search-box" placeholder="Buscar por nombre o teléfono...">
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle" id="tablaSocios">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Teléfono</th>
+                            <th>Ingreso</th>
+                            <th>Monto</th>
+                            <th>Estado</th>
+                            <th>Salud</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="cliente : ${clientes}">
+                            <td th:text="${cliente.nombre}" class="fw-bold"></td>
+                            <td th:text="${cliente.telefono}"></td>
+                            <td th:text="${cliente.fechaIngreso}"></td>
+                            <td th:text="'$' + ${cliente.montoAPagar}"></td>
+                            <td>
+                                <span th:if="${cliente.cuotaAlDia}" class="badge bg-success">AL DÍA</span>
+                                <span th:if="${!cliente.cuotaAlDia}" class="badge bg-danger">VENCIDA</span>
+                            </td>
+                            <td th:text="${cliente.observaciones}" class="small text-secondary"></td>
+                            <td class="text-center">
+                                <div class="btn-group">
+                                    <a th:if="${!cliente.cuotaAlDia}" 
+                                       th:href="'https://wa.me/549' + ${cliente.telefono} + '?text=Hola ' + ${cliente.nombre} + ', AARMY te recuerda que tu cuota ha vencido.'" 
+                                       target="_blank" class="btn btn-outline-success btn-sm" title="Avisar por WhatsApp">
+                                       <i class="bi bi-whatsapp"></i>
+                                    </a>
+
+                                    <a th:href="@{/clientes/editar/{id}(id=${cliente.id})}" 
+                                       class="btn btn-outline-warning btn-sm" title="Editar">
+                                       <i class="bi bi-pencil"></i>
+                                    </a>
+
+                                    <a th:href="@{/clientes/eliminar/{id}(id=${cliente.id})}" 
+                                       class="btn btn-outline-danger btn-sm" 
+                                       onclick="return confirm('¿Eliminar socio de AARMY?')" title="Eliminar">
+                                       <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('buscador').addEventListener('keyup', function() {
+            let filtro = this.value.toLowerCase();
+            let filas = document.querySelectorAll('#tablaSocios tbody tr');
+            
+            filas.forEach(fila => {
+                let texto = fila.innerText.toLowerCase();
+                fila.style.display = texto.includes(filtro) ? '' : 'none';
+            });
+        });
+    </script>
+</body>
+</html>
